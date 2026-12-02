@@ -25,6 +25,8 @@ import { SAMPLE_SCANNER_PRESETS } from "../data/mockData";
 import { encryptPayload, generateVerificationSeal } from "../utils/crypto";
 import { QuickSortHelperWidget } from "./QuickSortHelperWidget";
 import { SmartWasteClassifierPanel } from "./SmartWasteClassifierPanel";
+import { FourBinSortingGuide } from "./FourBinSortingGuide";
+import { BinWasteItem, detectBinFromWaste } from "../data/fourBinSortingData";
 
 interface WasteScannerViewProps {
   isDarkMode: boolean;
@@ -137,6 +139,14 @@ export const WasteScannerView: React.FC<WasteScannerViewProps> = ({
       }));
     }
   };
+
+  const handleGuideItemScan = (item: BinWasteItem) => {
+    setSelectedPreset(null);
+    setManualQuery(item.name);
+    analyzeWaste(null, item.searchQuery);
+  };
+
+  const binMeta = detectBinFromWaste(analysisResult.itemName, analysisResult.category);
 
   const handleCommitDeposit = async () => {
     // Encrypt transaction before saving to circular audit ledger
@@ -302,7 +312,6 @@ export const WasteScannerView: React.FC<WasteScannerViewProps> = ({
             <button
               id="camera-scan-btn"
               onClick={() => {
-                // Prompt user camera or re-analyze current
                 analyzeWaste(customImage, manualQuery || "Botol Sampah Plastik PET");
               }}
               className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center justify-center gap-1.5 transition shadow-sm shadow-emerald-600/20 cursor-pointer"
@@ -311,6 +320,32 @@ export const WasteScannerView: React.FC<WasteScannerViewProps> = ({
               <span>Pindai Sekarang</span>
             </button>
           </div>
+
+          {/* Direct Text Classification Input */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!manualQuery.trim()) return;
+              setSelectedPreset(null);
+              analyzeWaste(null, manualQuery.trim());
+            }}
+            className="flex items-center gap-2"
+          >
+            <input
+              type="text"
+              value={manualQuery}
+              onChange={(e) => setManualQuery(e.target.value)}
+              placeholder="Ketik sampah (mis. ampas kopi, aerosol, popok)..."
+              aria-label="Ketik nama sampah untuk klasifikasi tong warna"
+              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+            <button
+              type="submit"
+              className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition cursor-pointer shrink-0"
+            >
+              Cek Tong
+            </button>
+          </form>
 
           {/* Quick Presets for Instant One-Click Testing */}
           <div className="space-y-2 pt-2 border-t dark:border-slate-700">
@@ -350,17 +385,25 @@ export const WasteScannerView: React.FC<WasteScannerViewProps> = ({
                   {analysisResult.itemName}
                 </h3>
               </div>
-              <span className={`self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold ${
-                analysisResult.category.includes("Organik")
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                  : analysisResult.category.includes("Kertas")
-                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : analysisResult.category.includes("B3")
-                  ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                  : "bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300"
-              }`}>
-                {analysisResult.category}
-              </span>
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold ${binMeta.badgeClass}`}
+                >
+                  <span className={`w-2 h-2 rounded-full ${binMeta.dotClass}`} />
+                  <span>{binMeta.binLabel}</span>
+                </span>
+                <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  analysisResult.category.includes("Organik")
+                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                    : analysisResult.category.includes("Kertas")
+                    ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                    : analysisResult.category.includes("B3")
+                    ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                    : "bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300"
+                }`}>
+                  {analysisResult.category}
+                </span>
+              </div>
             </div>
 
             {/* Impact Metric Chips */}
@@ -468,6 +511,12 @@ export const WasteScannerView: React.FC<WasteScannerViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 🗑️ 4-Bin Color-Coded Sorting Guide (Hijau, Kuning, Merah, Putih) */}
+      <FourBinSortingGuide
+        isDarkMode={isDarkMode}
+        onScanGuideItem={handleGuideItemScan}
+      />
 
       {/* 🧠 Smart Waste Classifier Panel (Gemini Vision Model with Real-Time Confidence Scores & Specific Sorting Instructions) */}
       <SmartWasteClassifierPanel

@@ -743,53 +743,141 @@ Kembalikan JSON spesifik dengan struktur berikut:
   const query = (textQuery || defaultPreset || "").toLowerCase();
   let result;
 
-  if (query.includes("makanan") || query.includes("organik") || query.includes("sayur") || query.includes("buah") || query.includes("kulit")) {
+  if (
+    query.includes("tisu") ||
+    query.includes("popok") ||
+    query.includes("pembalut") ||
+    query.includes("puntung") ||
+    query.includes("rokok") ||
+    query.includes("berminyak") ||
+    query.includes("residu")
+  ) {
     result = {
-      itemName: "Sisa Makanan & Sayuran Organik",
+      itemName: query.includes("popok")
+        ? "Popok Sekali Pakai (Sampah Residu)"
+        : query.includes("pembalut")
+        ? "Pembalut Sekali Pakai (Sampah Residu)"
+        : query.includes("puntung") || query.includes("rokok")
+        ? "Puntung Rokok Filter Sintetis (Sampah Residu)"
+        : query.includes("berminyak")
+        ? "Kemasan Makanan Berminyak (Sampah Residu)"
+        : "Tisu Bekas Pakai (Sampah Residu)",
+      category: "B3 & Residu",
+      recyclabilityPercent: 12,
+      sortingInstructions: [
+        "Masukkan ke Tong Putih (Sampah Residu) terpisah dari tong daur ulang Kuning & Organik Hijau",
+        "Bungkus rapat atau gulung higienis agar bau dan cairan tidak bocor",
+        "Untuk puntung rokok, pastikan bara benar-benar padam dengan air terlebih dahulu",
+        "Jangan dicampur dengan kertas bersih atau wadah kompos karena merusak proses daur ulang",
+      ],
+      destinationFacility: "Tong Putih Residu -> Pengangkutan Resmi / Fasilitas RDF Jakarta",
+      pointsEarned: 15,
+      carbonOffsetKg: 0.28,
+      tips: "Memisahkan sampah residu ke Tong Putih mencegah kontaminasi pada kertas, kardus, dan plastik bernilai jual di Tong Kuning.",
+    };
+  } else if (
+    query.includes("baterai") ||
+    query.includes("elektronik") ||
+    query.includes("b3") ||
+    query.includes("lampu") ||
+    query.includes("obat") ||
+    query.includes("cat") ||
+    query.includes("aerosol")
+  ) {
+    result = {
+      itemName: query.includes("obat")
+        ? "Obat Kadaluarsa (Limbah B3 Farmasi)"
+        : query.includes("aerosol")
+        ? "Kaleng Semprot Aerosol Bertekanan (Limbah B3)"
+        : query.includes("cat")
+        ? "Kaleng Cat & Pelarut Kimia (Limbah B3)"
+        : query.includes("lampu")
+        ? "Lampu Bekas CFL/LED (Limbah B3)"
+        : "Limbah Elektronik Kecil & Baterai B3",
+      category: "B3 & Residu",
+      recyclabilityPercent: 60,
+      sortingInstructions: [
+        "Masukkan ke Tong Merah (Sampah B3) dalam wadah tertutup aman anti-kebocoran",
+        "Tutup kutub baterai dengan selotip dan jangan melubangi kaleng aerosol atau membongkar lampu",
+        "Untuk obat kadaluarsa, biarkan di kemasan tertutup dan jangan dibuang ke saluran air/kloset",
+        "Serahkan langsung ke Drop-box Limbah B3 Sudin LH DKI Jakarta",
+      ],
+      destinationFacility: "Drop-box B3 Dinas Lingkungan Hidup DKI",
+      pointsEarned: 40,
+      carbonOffsetKg: 2.3,
+      tips: "Limbah B3 mengandung logam berat, merkuri, serta bahan kimia berbahaya. Penanganan Tong Merah mencegah pencemaran air tanah Jakarta.",
+    };
+  } else if (
+    query.includes("makanan") ||
+    query.includes("organik") ||
+    query.includes("sayur") ||
+    query.includes("buah") ||
+    query.includes("kulit") ||
+    query.includes("ampas") ||
+    query.includes("kopi") ||
+    query.includes("daun") ||
+    query.includes("cangkang") ||
+    query.includes("telur")
+  ) {
+    result = {
+      itemName: query.includes("kopi")
+        ? "Ampas Kopi Seduhan (Sampah Organik)"
+        : query.includes("cangkang") || query.includes("telur")
+        ? "Cangkang Telur Kaya Kalsium (Sampah Organik)"
+        : query.includes("daun")
+        ? "Daun Kering Guguran (Sampah Organik)"
+        : "Sisa Makanan, Buah & Sayuran Organik",
       category: "Organik / Sisa Makanan",
       recyclabilityPercent: 95,
       sortingInstructions: [
-        "Pisahkan dari plastik pembungkus, staples, atau tusuk gigi",
+        "Masukkan ke Tong Hijau (Sampah Organik) bebas plastik pembungkus, staples, atau tusuk gigi",
         "Tiriskan sisa kuah/minyak berlebih sebelum ditampung",
-        "Masukkan ke ember tertutup khusus organik",
-        "Salurkan ke komposter komunal atau biokonversi Maggot BSF Cilandak",
+        "Remukkan cangkang telur atau cacah kulit buah agar cepat terurai",
+        "Salurkan ke komposter komunal atau biokonversi Maggot BSF",
       ],
       destinationFacility: "Fasilitas Biokonversi Maggot BSF & Komposter RW",
       pointsEarned: 25,
       carbonOffsetKg: 0.82,
-      tips: "52% sampah Jakarta adalah organik. Dengan biokonversi BSF, residu menjadi pupuk frass kaya nutrisi dan protein pakan ternak!",
+      tips: "52% sampah Jakarta adalah organik. Masuk ke Tong Hijau untuk biokonversi BSF menjadi pupuk kasgot kaya nutrisi dan protein pakan ternak!",
     };
-  } else if (query.includes("kertas") || query.includes("karton") || query.includes("buku") || query.includes("dus")) {
+  } else if (
+    query.includes("kaleng") ||
+    query.includes("kaca") ||
+    query.includes("aluminium") ||
+    query.includes("logam")
+  ) {
     result = {
-      itemName: "Kardus Karton Kemasan Paket",
+      itemName: query.includes("kaca")
+        ? "Botol Kaca Bekas Bersih (Non Organik)"
+        : "Kaleng Minuman Aluminium (Non Organik)",
+      category: "Logam & Kaca",
+      recyclabilityPercent: 96,
+      sortingInstructions: [
+        "Masukkan ke Tong Kuning (Sampah Non Organik) dalam kondisi kering dan bilas bersih",
+        "Pipihkan kaleng minuman aluminium untuk menghemat ruang simpan",
+        "Jaga botol kaca tetap utuh atau bungkus rapat jika ada bagian pecah",
+        "Setor ke Bank Sampah Unit terdekat untuk poin dan saldo tabungan",
+      ],
+      destinationFacility: "Bank Sampah Unit & Aggregator Logam/Kaca DKI",
+      pointsEarned: 35,
+      carbonOffsetKg: 1.05,
+      tips: "Kaleng aluminium dan botol kaca pada Tong Kuning dapat didaur ulang berulang kali tanpa penurunan kualitas material.",
+    };
+  } else if (query.includes("kertas") || query.includes("karton") || query.includes("buku") || query.includes("dus") || query.includes("kardus")) {
+    result = {
+      itemName: "Kertas & Kardus Karton Kemasan (Non Organik)",
       category: "Kertas & Karton",
       recyclabilityPercent: 92,
       sortingInstructions: [
-        "Lepaskan lakban plastik dan resi tempel berperekat",
-        "Pastikan kardus dalam keadaan kering dan tidak berminyak",
-        "Lipat dan pipihkan hingga gepeng untuk efisiensi ruang simpan",
+        "Masukkan ke Tong Kuning (Sampah Non Organik) dalam kondisi kering 100%",
+        "Lepaskan lakban plastik, klip besi, dan resi tempel berperekat",
+        "Lipat dan pipihkan kardus hingga gepeng untuk efisiensi ruang simpan",
         "Ikat rapi untuk disetor ke Bank Sampah terdekat",
       ],
       destinationFacility: "Bank Sampah Melati & Aggregator Kertas",
       pointsEarned: 30,
       carbonOffsetKg: 1.15,
-      tips: "Daur ulang 1 ton kertas menyelamatkan 17 pohon dan menghemat 26.000 liter air!",
-    };
-  } else if (query.includes("baterai") || query.includes("elektronik") || query.includes("b3") || query.includes("lampu")) {
-    result = {
-      itemName: "Limbah Elektronik & Baterai B3",
-      category: "B3 & Residu",
-      recyclabilityPercent: 60,
-      sortingInstructions: [
-        "Tutup kedua kutub baterai dengan selotip bening",
-        "Simpan dalam wadah kering anti-korosi terpisah dari sampah basah",
-        "Jangan dibakar atau dibongkar sendiri",
-        "Serahkan langsung ke Drop-box B3 Sudin LH DKI Jakarta",
-      ],
-      destinationFacility: "Drop-box B3 Dinas Lingkungan Hidup DKI",
-      pointsEarned: 40,
-      carbonOffsetKg: 2.3,
-      tips: "Limbah B3 mengandung logam berat kadmium & timbal. Penanganan khusus mencegah kontaminasi air tanah Jakarta.",
+      tips: "Daur ulang 1 ton kertas dari Tong Kuning menyelamatkan 17 pohon dan menghemat 26.000 liter air!",
     };
   } else {
     // Default: PET Plastic Bottle (Botol PET)
@@ -1014,7 +1102,109 @@ Return a strictly formatted JSON matching this exact structure:
   // Comprehensive, scientifically rigorous heuristic classifier for Jakarta Waste Stream
   const query = (textQuery || presetId || "").toLowerCase();
 
-  if (query.includes("organik") || query.includes("sayur") || query.includes("makanan") || query.includes("buah") || query.includes("kulit") || query.includes("banana")) {
+  if (
+    query.includes("tisu") ||
+    query.includes("popok") ||
+    query.includes("pembalut") ||
+    query.includes("puntung") ||
+    query.includes("rokok") ||
+    query.includes("berminyak") ||
+    query.includes("residu")
+  ) {
+    return res.json({
+      success: true,
+      source: "algorithmic-vision-heuristic",
+      modelVersion: "gemini-3.8-flash-simulated",
+      data: {
+        itemName: query.includes("popok")
+          ? "Popok Sekali Pakai (Tong Putih · Residu)"
+          : query.includes("pembalut")
+          ? "Pembalut Bekas Pakai (Tong Putih · Residu)"
+          : query.includes("puntung") || query.includes("rokok")
+          ? "Puntung Rokok Filter (Tong Putih · Residu)"
+          : query.includes("berminyak")
+          ? "Kemasan Makanan Berminyak (Tong Putih · Residu)"
+          : "Tisu Bekas Terkontaminasi (Tong Putih · Residu)",
+        scientificName: "Non-Recyclable Residual Fraction (Tong Putih)",
+        primaryCategory: "B3 & Residu",
+        overallConfidence: 95.8,
+        confidenceTier: "HIGH",
+        classProbabilities: [
+          { label: "Sampah Residu Terkontaminasi (Tong Putih)", category: "B3 & Residu", confidencePercent: 95.8, isPrimary: true },
+          { label: "Kertas / Serat Tercemar Minyak", category: "Kertas & Karton", confidencePercent: 3.1, isPrimary: false },
+          { label: "Plastik Multi-Layer Kotor", category: "Plastik (PET/HDPE)", confidencePercent: 1.1, isPrimary: false },
+        ],
+        materialGrade: "Fraksi Residu Non-Daur Ulang — Wajib Dipisah ke Tong Putih",
+        contaminantStatus: {
+          level: "KONTAMINASI_BERAT",
+          cleanlinessPercent: 25,
+          detectedImpurities: ["Residu biologis, minyak makanan, atau serat sintetis pendek"],
+          riskWarning: "JANGAN campurkan ke Tong Kuning (kertas/plastik bersih) maupun Tong Hijau (kompos), karena akan merusak satu batch material bernilai!",
+        },
+        visionAttributes: {
+          capPresent: false,
+          labelDetected: false,
+          fluidResidue: true,
+          isCompacted: false,
+          colorTransparency: "Tercemar / Residu Higienis (Tong Putih)",
+        },
+        specificSortingInstructions: [
+          {
+            stepNumber: 1,
+            title: "Isolasi Higienis Sebelum Dibuang",
+            instruction: "Bungkus rapat atau gulung bagian kotor ke dalam sebelum dimasukkan ke kantong residu.",
+            urgency: "WAJIB",
+            whyItMatters: "Melindungi petugas kebersihan dari paparan patogen dan menjaga area pemilahan tetap higienis.",
+          },
+          {
+            stepNumber: 2,
+            title: "Pastikan Bara Padam Total (Jika Puntung Rokok)",
+            instruction: "Siram puntung rokok dengan sedikit air hingga benar-benar dingin sebelum masuk tong putih.",
+            urgency: "WAJIB",
+            whyItMatters: "Mencegah risiko kebakaran di tempat sampah maupun armada pengangkut.",
+          },
+          {
+            stepNumber: 3,
+            title: "Pisahkan dari Tong Kuning & Tong Hijau",
+            instruction: "Tempatkan khusus di Tong Putih (Sampah Residu) agar tidak mengotori kertas atau plastik daur ulang.",
+            urgency: "WAJIB",
+            whyItMatters: "Satu lembar kertas nasi berminyak atau popok yang tercampur dapat membuat seluruh karung Bank Sampah ditolak.",
+          },
+        ],
+        destinationFacility: {
+          name: "TPS Residu Wilayah & Unit RDF DKI Jakarta",
+          type: "Penanganan Residu Higienis & Refuse-Derived Fuel",
+          distanceKm: 1.1,
+          dropOffRecommendation: "Diserahkan ke jadwal angkutan residu resmi RT/RW.",
+        },
+        economicValue: {
+          pricePerKgRp: 0,
+          estimatedValueRp: 0,
+          estimatedWeightGrams: 120,
+        },
+        environmentalImpact: {
+          carbonOffsetKg: 0.28,
+          waterSavedLiters: 2.5,
+          pointsEarned: 15,
+        },
+        circularTips: "Disiplin membuang sampah residu ke Tong Putih menyelamatkan kualitas bahan baku daur ulang Tong Kuning di Jakarta!",
+      },
+    });
+  }
+
+  if (
+    query.includes("organik") ||
+    query.includes("sayur") ||
+    query.includes("makanan") ||
+    query.includes("buah") ||
+    query.includes("kulit") ||
+    query.includes("banana") ||
+    query.includes("ampas") ||
+    query.includes("kopi") ||
+    query.includes("daun") ||
+    query.includes("cangkang") ||
+    query.includes("telur")
+  ) {
     return res.json({
       success: true,
       source: "algorithmic-vision-heuristic",
@@ -1176,7 +1366,16 @@ Return a strictly formatted JSON matching this exact structure:
     });
   }
 
-  if (query.includes("baterai") || query.includes("elektronik") || query.includes("lampu") || query.includes("b3")) {
+  if (
+    query.includes("baterai") ||
+    query.includes("elektronik") ||
+    query.includes("lampu") ||
+    query.includes("b3") ||
+    query.includes("obat") ||
+    query.includes("kadaluarsa") ||
+    query.includes("kaleng cat") ||
+    query.includes("aerosol")
+  ) {
     return res.json({
       success: true,
       source: "algorithmic-vision-heuristic",
@@ -1257,7 +1456,14 @@ Return a strictly formatted JSON matching this exact structure:
     });
   }
 
-  if (query.includes("kaleng") || query.includes("logam") || query.includes("aluminium") || query.includes("soda") || query.includes("can")) {
+  if (
+    query.includes("kaleng") ||
+    query.includes("logam") ||
+    query.includes("aluminium") ||
+    query.includes("soda") ||
+    query.includes("can") ||
+    query.includes("kaca")
+  ) {
     return res.json({
       success: true,
       source: "algorithmic-vision-heuristic",
