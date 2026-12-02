@@ -18,6 +18,7 @@ import { AwardingView } from "./components/AwardingView";
 import { LearningByDoingView } from "./components/LearningByDoingView";
 import { MaggoCityView } from "./components/MaggoCityView";
 import { BsuKrisisPlanetView } from "./components/BsuKrisisPlanetView";
+import { CircularImpactUtility } from "./components/CircularImpactUtility";
 
 import {
   NavTab,
@@ -120,7 +121,7 @@ export default function App() {
         body: JSON.stringify({
           tps3rSaturation: 84,
           pendingPickups: 11,
-          region: "Jakarta Selatan (Cilandak/Pondok Labu)",
+          region: "Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)",
         }),
       });
       const data = await res.json();
@@ -225,6 +226,13 @@ export default function App() {
           <MaggoCityView isDarkMode={isDarkMode} />
         )}
 
+        {activeTab === "circular_impact" && (
+          <CircularImpactUtility
+            isDarkMode={isDarkMode}
+            onAddWasteLog={handleAddWasteLog}
+          />
+        )}
+
         {activeTab === "monitoring" && (
           <MonitoringView
             isDarkMode={isDarkMode}
@@ -280,6 +288,7 @@ export default function App() {
         {activeTab === "awarding" && (
           <AwardingView
             isDarkMode={isDarkMode}
+            wasteLogs={wasteLogs}
             onAddEventToCalendar={handleAddEvent}
           />
         )}

@@ -104,7 +104,7 @@ export const BsuKrisisPlanetView: React.FC<BsuKrisisPlanetViewProps> = ({
     let totalPoints = 0;
     let totalCarbonAvoided = 0;
 
-    Object.entries(scaleItems).forEach(([itemId, qty]) => {
+    Object.entries<number>(scaleItems).forEach(([itemId, qty]) => {
       const found = BSU_PENCEGAH_KRISIS_ITEMS.find((it) => it.id === itemId);
       if (found && qty > 0) {
         totalRupiah += found.currentPricePerKg * qty;
@@ -743,7 +743,7 @@ export const BsuKrisisPlanetView: React.FC<BsuKrisisPlanetViewProps> = ({
                     </button>
                   </div>
                 ) : (
-                  Object.entries(scaleItems).map(([itemId, qty]) => {
+                  Object.entries<number>(scaleItems).map(([itemId, qty]) => {
                     const item = BSU_PENCEGAH_KRISIS_ITEMS.find((it) => it.id === itemId);
                     if (!item) return null;
                     const subtotal = Math.round(item.currentPricePerKg * qty);

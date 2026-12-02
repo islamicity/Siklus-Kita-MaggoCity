@@ -26,6 +26,7 @@ import {
 import { JAKARTA_STATISTICS, CIRCULAR_FACILITIES } from "../data/mockData";
 import { WasteLogEntry } from "../types";
 import { CircularImpactCalculator } from "./CircularImpactCalculator";
+import { CircularImpactUtility } from "./CircularImpactUtility";
 import { WeeklyCarbonTrendChart } from "./WeeklyCarbonTrendChart";
 import { HouseholdWasteDonutChart } from "./HouseholdWasteDonutChart";
 import {
@@ -330,7 +331,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
             </span>
             <span className="text-xs text-emerald-600 font-medium">/ Hari</span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Area Cilandak & Pondok Labu</p>
+          <p className="text-[11px] text-slate-400 mt-1">Area Kebayoran Baru, Melawai Blok M Square</p>
         </div>
 
         <div className={`p-4 rounded-xl border ${cardBase}`}>
@@ -387,6 +388,9 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
 
       {/* 🏅 Digital Milestone Badge System (Awards digital icons for milestones: 100kg Diverted, Zero-Waste Month, etc.) */}
       <UserMilestoneBadgeSystem wasteLogs={filteredWasteLogs} isDarkMode={isDarkMode} />
+
+      {/* ♻️ Circular Impact Utility (Processed Waste Input -> Carbon Offset & Jakarta Market Value) */}
+      <CircularImpactUtility isDarkMode={isDarkMode} onAddWasteLog={onAddWasteLog} />
 
       {/* 🌿 Circular Impact Calculator (Cumulative Carbon & Resource Recovery from Waste Logs) */}
       <CircularImpactCalculator wasteLogs={filteredWasteLogs} isDarkMode={isDarkMode} />

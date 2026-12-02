@@ -102,7 +102,7 @@ export const IntegrationsView: React.FC<IntegrationsViewProps> = ({ isDarkMode }
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            region: "Jakarta Selatan (Pilot: Cilandak/Pondok Labu)",
+            region: "Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)",
             currentTonnage: 15.2,
             activeHouseholds: 1240,
             surgeScenario: "normal",

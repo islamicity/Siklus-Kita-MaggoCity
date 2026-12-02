@@ -17,7 +17,8 @@ export type NavTab =
   | "integrations"
   | "awarding"
   | "tutorials"
-  | "maggocity";
+  | "maggocity"
+  | "circular_impact";
 
 export interface AwardCategory {
   id: string;

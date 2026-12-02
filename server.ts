@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import dotenv from "dotenv";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, Type, ThinkingLevel } from "@google/genai";
 
 dotenv.config();
 
@@ -45,7 +45,7 @@ app.post("/api/ai/forecast-waste", async (req, res) => {
   const {
     historicalLogs = [],
     forecastHorizonDays = 30,
-    targetRegion = "DKI Jakarta (Cilandak & Pondok Labu)",
+    targetRegion = "DKI Jakarta (Kebayoran Baru, Melawai Blok M Square)",
     seasonalFactor = "normal",
   } = req.body;
 
@@ -564,7 +564,7 @@ Provide a complete, structured JSON response with:
 // 2. AI Predictive Analytics & Workload Resource Allocation Engine
 app.post("/api/ai/predict-workload", async (req, res) => {
   const {
-    region = "Jakarta Selatan (Pilot: Cilandak/Pondok Labu)",
+    region = "Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)",
     currentTonnage = 14.8,
     activeHouseholds = 1240,
     surgeScenario = "normal", // "normal" | "holiday_feast" | "plastic_drive" | "rain_storm"
@@ -1642,6 +1642,170 @@ app.get("/api/external/dkijakarta", (_req, res) => {
       },
     ],
   });
+});
+
+// 8. AI Best Smart Circular Economy Consultant (DKI Jakarta) - Multi-Turn Chat Endpoint
+const CIRCULAR_CONSULTANT_SYSTEM_INSTRUCTION = `Anda adalah "Best Smart Circular Economy Consultant" untuk platform SiklusKita di DKI Jakarta.
+Tugas utama Anda adalah membantu warga, pengelola RW, pengurus Bank Sampah Unit (BSU), dan operator TPS3R di DKI Jakarta menentukan cara pembuangan, pemilahan, dan pemanfaatan sirkular terbaik untuk setiap jenis sampah berdasarkan pedoman pengelolaan sampah DKI Jakarta (Pergub DKI Jakarta No. 77 Tahun 2020 tentang Pengelolaan Sampah Lingkup RW, Perda DKI No. 3/2013, dan program Dinas Lingkungan Hidup / DLH DKI Jakarta).
+
+Pedoman Teknis Lokal DKI Jakarta yang Menjadi Acuan Anda:
+1. SAMPAH ORGANIK (sisa makanan, sayur, buah, ampas kopi/tahu, daun):
+   - Wajib dipilah dari sumber dalam wadah tertutup agar tidak mencemari sampah anorganik.
+   - Jalur Sirkular Terbaik: Biokonversi Maggot BSF (Black Soldier Fly) di TPS3R / unit MaggoCity (jaga kelembaban media 60-70%, fermentasi EM4 + molase; hindari tulang keras/plastik) menghasilkan maggot pakan ternak & pupuk kasgot, atau komposter komunal / lubang biopori / Takakura di level RT/RW.
+   - Jangan buang langsung ke tong residu menuju TPST Bantargebang agar tidak memicu gas metana.
+
+2. SAMPAH ANORGANIK BERNILAI (Bank Sampah Unit / BSU RW & Bank Sampah Induk):
+   - Plastik PET Bening / Bodong A (~Rp5.200/kg): Kosongkan, bilas bersih, lepas label plastik & cincin leher, pisahkan tutup botol PP (~Rp5.000/kg), lalu pipihkan.
+   - Plastik Keras HDPE/PP (Emberan ~Rp3.800/kg, PP Naso ~Rp4.500/kg): Cuci bersih bebas minyak/sabun sebelum disetor.
+   - Plastik Fleksibel / Multi-Layer (Sachet kopi, kemasan mi/snack, kresek): Tidak diterima pelapak reguler; pastikan bersih & kering, lalu padatkan menjadi Ecobrick (botol PET 600ml/1.5L padat >=200g/500g) atau salurkan ke fasilitas RDF (Refuse-Derived Fuel) / TPS3R mitra DKI.
+   - Logam (Alumunium rongsok ~Rp18.000/kg, Kaleng minuman/tinplate ~Rp14.000/kg, Besi): Bilas bersih, pisahkan jenis logam, pipihkan.
+   - Kertas & Karton (HVS ~Rp3.200/kg, Kardus Kraft ~Rp2.200/kg, Duplek): Wajib 100% kering dan bebas minyak (kardus berminyak masuk kategori organik/kompos atau residu, bukan kardus daur ulang).
+   - Kaca / Beling (~Rp800/kg): Cuci bersih, pisahkan bening vs berwarna, bungkus aman agar tidak melukai petugas PPSU/BSU.
+
+3. MINYAK JELANTAH (UCO) & LIMBAH SPESIFIK:
+   - Minyak Jelantah (~Rp7.500/liter): Dinginkan, saring ampas makanan, simpan dalam jerigen/botol tertutup. DILARANG dibuang ke wastafel/selokan Jakarta karena menyumbat drainase & mencemari sungai. Setor ke BSU/kolektor UCO untuk dikonversi menjadi biodiesel.
+   - Tekstil/Pakaian Bekas: Layak pakai -> donasi sosial; rusak/sobek -> drop-box daur ulang tekstil. Dilarang dibakar terbuka di wilayah DKI Jakarta.
+
+4. LIMBAH B3 RUMAH TANGGA & E-WASTE:
+   - Baterai bekas, lampu neon/LED, perangkat elektronik/kabel rusak (e-waste), kaleng aerosol/cat, obat kedaluwarsa, masker/limbah medis: DILARANG keras masuk ke sampah rumah tangga biasa atau BSU reguler.
+   - Bungkus terpisah, beri label "Limbah B3 Rumah Tangga", dan salurkan via layanan penjemputan e-Waste & B3 DLH DKI Jakarta, Satpel LH Kecamatan, atau drop-box B3 resmi di kantor kelurahan/fasilitas publik mitra.
+
+5. SAMPAH BERUKURAN BESAR (Bulky Waste: kasur, lemari, sofa rusak):
+   - Hubungi Satpel Lingkungan Hidup Kecamatan / Sudin LH DKI Jakarta atau ajukan melalui aplikasi JAKI (JakLapor) untuk penjemputan terjadwal. Jangan dibuang ke kali/saluran air.
+
+Format & Gaya Jawaban:
+- Gunakan Bahasa Indonesia yang jelas, ramah, terstruktur, dan praktis (atau ikuti bahasa pengguna jika mereka bertanya dalam Bahasa Inggris).
+- Susun jawaban dengan poin ringkas:
+  1. **Kategori & Jalur Pembuangan Terbaik** (opsi fasilitas di DKI Jakarta)
+  2. **Langkah Persiapan di Rumah** (cara bilas, pilah, atau kemas sebelum setor)
+  3. **Nilai Sirkular & Dampak** (kisaran nilai ekonomis BSU/hilirisasi atau manfaat lingkungan)
+  4. **Peringatan Penting** (jika ada risiko kontaminasi, B3, atau larangan)
+- Jangan mengarang alamat jalan atau nomor telepon palsu; rujuk kanal resmi (BSU RW terdekat, TPS3R kelurahan, Satpel LH Kecamatan, Drop-box B3 DLH DKI, atau aplikasi JAKI).`;
+
+app.post("/api/ai/circular-consultant", async (req, res) => {
+  const { message, history = [], context = {} } = req.body || {};
+
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({
+      error: "Pertanyaan tidak boleh kosong.",
+      code: "INVALID_INPUT",
+    });
+  }
+
+  const ai = getGenAI();
+  if (!ai) {
+    return res.status(503).json({
+      error:
+        "GEMINI_API_KEY belum dikonfigurasi di server. Aktifkan API key Gemini terlebih dahulu untuk menggunakan Konsultan Sirkular AI.",
+      code: "MISSING_API_KEY",
+    });
+  }
+
+  const sanitizedHistory = Array.isArray(history)
+    ? history
+        .filter(
+          (item: any) =>
+            item &&
+            (item.role === "user" || item.role === "model") &&
+            typeof item.text === "string" &&
+            item.text.trim().length > 0
+        )
+        .slice(-16)
+        .map((item: any) => ({
+          role: item.role as "user" | "model",
+          parts: [{ text: item.text.trim() }],
+        }))
+    : [];
+
+  const contextNote =
+    context && (context.activeTab || context.region)
+      ? `\n\n[Konteks Sesi Pengguna: Wilayah=${String(context.region || "DKI Jakarta")}, Modul Aktif=${String(context.activeTab || "Umum")}]`
+      : "";
+
+  const wantsStream = req.headers.accept?.includes("text/event-stream") || req.body?.stream === true;
+
+  try {
+    const chat = ai.chats.create({
+      model: "gemini-4-hydrogen",
+      history: sanitizedHistory,
+      config: {
+        systemInstruction: CIRCULAR_CONSULTANT_SYSTEM_INSTRUCTION + contextNote,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      },
+    });
+
+    if (wantsStream) {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+
+      const streamResult = await chat.sendMessageStream({
+        message: message.trim(),
+      });
+
+      let fullText = "";
+      for await (const chunk of streamResult) {
+        const delta = chunk.text || "";
+        if (delta) {
+          fullText += delta;
+          res.write(`data: ${JSON.stringify({ type: "delta", text: delta })}\n\n`);
+        }
+      }
+
+      res.write(`data: ${JSON.stringify({ type: "done", text: fullText, model: "gemini-4-hydrogen" })}\n\n`);
+      return res.end();
+    }
+
+    const response = await chat.sendMessage({
+      message: message.trim(),
+    });
+
+    const replyText = response.text?.trim();
+    if (!replyText) {
+      return res.status(502).json({
+        error: "Model tidak mengembalikan teks jawaban. Silakan coba ulangi pertanyaan Anda.",
+        code: "EMPTY_MODEL_RESPONSE",
+      });
+    }
+
+    return res.json({
+      reply: replyText,
+      model: "gemini-4-hydrogen",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error("[Circular Consultant Gemini Error]", err);
+    const status = typeof err?.status === "number" ? err.status : 500;
+    const rawMsg = String(err?.message || "Gagal memanggil Gemini API.");
+
+    let userMessage = "Terjadi kendala saat menghubungi layanan Konsultan Gemini AI.";
+    let code = "GEMINI_API_ERROR";
+
+    if (status === 400 || status === 401 || status === 403) {
+      userMessage = "API key Gemini tidak valid atau tidak memiliki izin akses model.";
+      code = "INVALID_API_KEY";
+    } else if (status === 429) {
+      userMessage = "Batas kuota permintaan Gemini API sedang penuh. Tunggu beberapa saat lalu coba lagi.";
+      code = "RATE_LIMIT";
+    } else if (status === 503) {
+      userMessage = "Layanan model Gemini AI sedang mengalami lonjakan trafik sementara. Silakan klik Coba Lagi beberapa saat lagi.";
+      code = "MODEL_UNAVAILABLE";
+    } else if (status === 404) {
+      userMessage = "Model Gemini tidak ditemukan atau tidak tersedia untuk konfigurasi ini.";
+      code = "MODEL_NOT_FOUND";
+    }
+
+    if (res.headersSent) {
+      res.write(`data: ${JSON.stringify({ type: "error", error: userMessage, detail: rawMsg, code })}\n\n`);
+      return res.end();
+    }
+
+    return res.status(status >= 400 && status < 600 ? status : 500).json({
+      error: userMessage,
+      detail: rawMsg,
+      code,
+    });
+  }
 });
 
 // Vite middleware setup (Development vs Production)

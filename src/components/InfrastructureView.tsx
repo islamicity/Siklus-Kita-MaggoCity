@@ -29,7 +29,7 @@ interface InfrastructureViewProps {
 }
 
 export const InfrastructureView: React.FC<InfrastructureViewProps> = ({ isDarkMode }) => {
-  const [selectedRegion, setSelectedRegion] = useState("Jakarta Selatan (Pilot: Cilandak/Pondok Labu)");
+  const [selectedRegion, setSelectedRegion] = useState("Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)");
   const [tonnage, setTonnage] = useState(14.8);
   const [households, setHouseholds] = useState(1240);
   const [scenario, setScenario] = useState<"normal" | "holiday_feast" | "plastic_drive" | "rain_storm">("normal");
@@ -212,8 +212,8 @@ export const InfrastructureView: React.FC<InfrastructureViewProps> = ({ isDarkMo
                     : "bg-slate-50 border-slate-200 text-slate-800 focus:border-emerald-600"
                 }`}
               >
-                <option value="Jakarta Selatan (Pilot: Cilandak/Pondok Labu)">
-                  Jakarta Selatan (Pilot: Cilandak & Pondok Labu)
+                <option value="Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)">
+                  Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)
                 </option>
                 <option value="Jakarta Pusat (Menteng & Tanah Abang)">
                   Jakarta Pusat (Menteng & Tanah Abang)

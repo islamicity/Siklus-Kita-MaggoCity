@@ -110,7 +110,7 @@ export const WasteProductionForecast: React.FC<WasteProductionForecastProps> = (
         body: JSON.stringify({
           historicalLogs: wasteLogs,
           forecastHorizonDays: horizonDays,
-          targetRegion: "DKI Jakarta (Cilandak & Pondok Labu)",
+          targetRegion: "DKI Jakarta (Kebayoran Baru, Melawai Blok M Square)",
           seasonalFactor,
         }),
       });

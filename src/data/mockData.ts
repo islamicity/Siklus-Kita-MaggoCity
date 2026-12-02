@@ -23,7 +23,7 @@ export const PILOT_REGIONS = [
   {
     id: "jaksel-pilot",
     name: "Jakarta Selatan (Area Percontohan)",
-    zone: "Cilandak & Pondok Labu",
+    zone: "Kebayoran Baru, Melawai Blok M Square",
     status: "AKTIF (PILOT TAHAP 1)",
     householdsActive: 1240,
     dailyCollectedTons: 3.4,

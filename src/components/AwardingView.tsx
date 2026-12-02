@@ -26,16 +26,23 @@ import {
   Flame,
 } from "lucide-react";
 import confetti from "canvas-confetti";
-import { AwardCategory, GreenLeaderProject, ScheduleEvent } from "../types";
+import { AwardCategory, GreenLeaderProject, ScheduleEvent, WasteLogEntry } from "../types";
+import { INITIAL_WASTE_LOGS } from "../data/mockData";
 import { createGoogleCalendarUrl, downloadIcsFile } from "../utils/calendar";
 import { BadgeSystemSection } from "./BadgeSystemSection";
+import { AwardingLeaderboard } from "./AwardingLeaderboard";
 
 interface AwardingViewProps {
   isDarkMode: boolean;
+  wasteLogs?: WasteLogEntry[];
   onAddEventToCalendar?: (event: ScheduleEvent) => void;
 }
 
-export const AwardingView: React.FC<AwardingViewProps> = ({ isDarkMode, onAddEventToCalendar }) => {
+export const AwardingView: React.FC<AwardingViewProps> = ({
+  isDarkMode,
+  wasteLogs = INITIAL_WASTE_LOGS,
+  onAddEventToCalendar,
+}) => {
   const [activeCategoryTab, setActiveCategoryTab] = useState<string>("ALL");
   const [votedProjects, setVotedProjects] = useState<Record<string, boolean>>({});
   const [projectVotes, setProjectVotes] = useState<Record<string, number>>({
@@ -152,7 +159,7 @@ export const AwardingView: React.FC<AwardingViewProps> = ({ isDarkMode, onAddEve
       id: "proj-sikluskita",
       title: "SiklusKita - Intelligent Waste & Resource Infrastructure",
       leaderName: "Fahira Shanin Nadifa & Tim",
-      region: "DKI Jakarta (Pilot: Cilandak & Pondok Labu)",
+      region: "DKI Jakarta (Pilot: Kebayoran Baru, Melawai Blok M Square)",
       categoryNomination: "Most Innovative Solution & Best Sustainability Impact",
       summary:
         "Platform cerdas pengoptimal alokasi sumber daya sampah otomatis berbasis AI prediktif, computer vision scanner, cloud auto-scaling 99.98% SLA, dan keamanan data E2EE AES-256 untuk memangkas timbulan sampah 10.600 ton/hari Jakarta.",
@@ -280,6 +287,14 @@ export const AwardingView: React.FC<AwardingViewProps> = ({ isDarkMode, onAddEve
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="#awarding-leaderboard-section"
+                className="px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Trophy className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Leaderboard Kontributor</span>
+              </a>
+
               <a
                 href="#badge-system-section"
                 className="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
@@ -520,6 +535,9 @@ export const AwardingView: React.FC<AwardingViewProps> = ({ isDarkMode, onAddEve
         </div>
       </div>
 
+      {/* 🏆 Circular Economy Contributors Leaderboard */}
+      <AwardingLeaderboard wasteLogs={wasteLogs} isDarkMode={isDarkMode} />
+
       {/* 🎖️ Visual Digital Badge System Section */}
       <BadgeSystemSection isDarkMode={isDarkMode} />
 
@@ -610,7 +628,7 @@ export const AwardingView: React.FC<AwardingViewProps> = ({ isDarkMode, onAddEve
               <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">
                 14.8 Ton
               </span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Area Pilot Cilandak</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">Area Pilot Kebayoran Baru</span>
             </div>
 
             <div className="p-3 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 text-center">
