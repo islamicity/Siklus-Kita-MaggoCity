@@ -19,6 +19,7 @@ import { LearningByDoingView } from "./components/LearningByDoingView";
 import { MaggoCityView } from "./components/MaggoCityView";
 import { BsuKrisisPlanetView } from "./components/BsuKrisisPlanetView";
 import { CircularImpactUtility } from "./components/CircularImpactUtility";
+import { EcoEnzymeView } from "./components/EcoEnzymeView";
 
 import {
   NavTab,
@@ -226,6 +227,13 @@ export default function App() {
           <MaggoCityView isDarkMode={isDarkMode} />
         )}
 
+        {activeTab === "eco_enzyme" && (
+          <EcoEnzymeView
+            isDarkMode={isDarkMode}
+            onAddWasteLog={handleAddWasteLog}
+          />
+        )}
+
         {activeTab === "circular_impact" && (
           <CircularImpactUtility
             isDarkMode={isDarkMode}
@@ -307,9 +315,9 @@ export default function App() {
           ? "border-slate-800/80 bg-slate-900/60 text-slate-400"
           : "border-slate-200/80 bg-white/80 text-slate-500"
       }`}>
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-2">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-1.5 text-center md:text-left">
+            <div className="flex items-center justify-center md:justify-start gap-2">
               <span className="font-bold text-slate-800 dark:text-slate-200">
                 SiklusKita Platform
               </span>
@@ -323,18 +331,28 @@ export default function App() {
             <p className="text-[11px] text-slate-400">
               Task 2 Innovation Program Challenge: Designing Local Solutions — DKI Jakarta Municipal Circular Infrastructure
             </p>
+            <div className="flex items-center justify-center md:justify-start gap-4 pt-1 text-[11px] font-mono text-slate-400">
+              <span className="flex items-center gap-1">
+                <Cpu className="w-3.5 h-3.5 text-purple-500" />
+                <span>Cloud Auto-Scale SLA: 99.98%</span>
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                <span>AES-GCM-256 E2EE</span>
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] font-mono text-slate-400">
-            <span className="flex items-center gap-1">
-              <Cpu className="w-3.5 h-3.5 text-purple-500" />
-              <span>Cloud Auto-Scale SLA: 99.98%</span>
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>AES-GCM-256 E2EE</span>
-            </span>
+          {/* Supported By Partner Sticker */}
+          <div className="flex flex-col items-center md:items-end shrink-0">
+            <div className="rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-2 shadow-xs">
+              <img
+                src="/assets/aistudio/Sticker_SIKLUS_KITA_20261130_112005_0000_3047f8a4.png"
+                alt="Supported by SiklusKita, Greeneration Circle, Pgresion, dan TamanKuliner"
+                className="w-40 sm:w-44 h-auto object-contain rounded-xl"
+              />
+            </div>
           </div>
         </div>
       </footer>

@@ -18,12 +18,12 @@ import {
   Sun,
   Wifi,
   WifiOff,
-  Sparkles,
   Trophy,
   GraduationCap,
   Bug,
   Recycle,
   MessageSquareText,
+  FlaskConical,
 } from "lucide-react";
 import { NavTab } from "../types";
 
@@ -61,6 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "scanner", label: "AI Scanner", icon: <ScanLine className="w-4 h-4" />, badge: "Vision" },
     { id: "bsu_krisis_planet", label: "BSU Krisis Planet", icon: <Recycle className="w-4 h-4 text-emerald-500" />, badge: "Pilah 18+" },
     { id: "maggocity", label: "MaggoCity BSF", icon: <Bug className="w-4 h-4 text-emerald-500" />, badge: "Sirkular" },
+    { id: "eco_enzyme", label: "Eco Enzim", icon: <FlaskConical className="w-4 h-4 text-emerald-500" />, badge: "1:3:10" },
     { id: "circular_impact", label: "Circular Impact", icon: <Recycle className="w-4 h-4 text-teal-500" /> },
     { id: "monitoring", label: "Monitoring", icon: <Activity className="w-4 h-4" /> },
     {
@@ -158,8 +159,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Logo & Platform Name */}
           <div className="flex items-center gap-3 flex-shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 flex items-center justify-center shadow-md shadow-emerald-500/20">
-              <Sparkles className="w-5 h-5 text-white" />
+            <div className="w-11 h-10 rounded-xl bg-white border border-emerald-200/80 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-sm p-0.5 shrink-0">
+              <img
+                src="/assets/aistudio/SiklusKita_Logo_1_3e7d3ff6.png"
+                alt="Logo SiklusKita"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">

@@ -143,6 +143,7 @@ const TAB_LABEL_MAP: Record<NavTab, string> = {
   scanner: "Pemindai Sampah AI",
   bsu_krisis_planet: "Katalog BSU Krisis Planet",
   maggocity: "MaggoCity BSF",
+  eco_enzyme: "Eco Enzim Taman Kuliner",
   circular_impact: "Kalkulator Circular Impact",
   monitoring: "Monitoring Volume Sampah",
   alerts: "Peringatan Dini Wilayah",

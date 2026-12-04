@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type, ThinkingLevel } from "@google/genai";
@@ -26,6 +27,88 @@ function getGenAI(): GoogleGenAI | null {
       },
     },
   });
+}
+
+async function resolveImageInlinePart(
+  imageInput?: string,
+  fallbackMimeType = "image/jpeg"
+): Promise<{ inlineData: { mimeType: string; data: string } } | null> {
+  if (!imageInput || typeof imageInput !== "string") {
+    return null;
+  }
+
+  const trimmed = imageInput.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  // 1. Data URI (data:image/...;base64,...)
+  const dataUriMatch = trimmed.match(/^data:([^;]+);base64,(.+)$/s);
+  if (dataUriMatch) {
+    const mimeType = dataUriMatch[1].trim() || fallbackMimeType;
+    const cleaned = dataUriMatch[2].replace(/\s+/g, "");
+    if (/^[A-Za-z0-9+/=]+$/.test(cleaned)) {
+      return { inlineData: { mimeType, data: cleaned } };
+    }
+    return null;
+  }
+
+  // 2. Remote HTTP(S) image URL (e.g. Unsplash preset images)
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const response = await fetch(trimmed, {
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!response.ok) return null;
+      const contentType =
+        response.headers.get("content-type")?.split(";")[0]?.trim() ||
+        fallbackMimeType;
+      if (!contentType.startsWith("image/")) return null;
+      const arrayBuffer = await response.arrayBuffer();
+      const base64 = Buffer.from(arrayBuffer).toString("base64");
+      return { inlineData: { mimeType: contentType, data: base64 } };
+    } catch {
+      return null;
+    }
+  }
+
+  // 3. Local public asset path (e.g. /assets/aistudio/...)
+  if (trimmed.startsWith("/")) {
+    try {
+      const publicRoot = path.resolve(process.cwd(), "public");
+      const relative = trimmed.replace(/^\/+/, "");
+      const resolved = path.resolve(publicRoot, relative);
+      if (resolved.startsWith(publicRoot + path.sep) && fs.existsSync(resolved)) {
+        const buffer = await fs.promises.readFile(resolved);
+        const ext = path.extname(resolved).toLowerCase();
+        const inferredMime =
+          ext === ".png"
+            ? "image/png"
+            : ext === ".webp"
+            ? "image/webp"
+            : ext === ".gif"
+            ? "image/gif"
+            : "image/jpeg";
+        return {
+          inlineData: {
+            mimeType: inferredMime,
+            data: buffer.toString("base64"),
+          },
+        };
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  // 4. Raw base64 string validation
+  const compact = trimmed.replace(/\s+/g, "");
+  if (compact.length >= 16 && /^[A-Za-z0-9+/=]+$/.test(compact)) {
+    return { inlineData: { mimeType: fallbackMimeType, data: compact } };
+  }
+
+  return null;
 }
 
 // 1. Health check
@@ -673,15 +756,9 @@ app.post("/api/ai/identify-waste", async (req, res) => {
   if (ai) {
     try {
       const parts: any[] = [];
-      if (imageBase64) {
-        // Strip data:image/*;base64, prefix if present
-        const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, "");
-        parts.push({
-          inlineData: {
-            mimeType,
-            data: cleanBase64,
-          },
-        });
+      const inlinePart = await resolveImageInlinePart(imageBase64, mimeType);
+      if (inlinePart) {
+        parts.push(inlinePart);
       }
 
       const promptText = `Identifikasi jenis sampah ini untuk program SiklusKita DKI Jakarta (Greeneration Circle 2026).
@@ -909,14 +986,9 @@ app.post("/api/ai/smart-classify", async (req, res) => {
   if (ai) {
     try {
       const parts: any[] = [];
-      if (imageBase64) {
-        const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, "");
-        parts.push({
-          inlineData: {
-            mimeType,
-            data: cleanBase64,
-          },
-        });
+      const inlinePart = await resolveImageInlinePart(imageBase64, mimeType);
+      if (inlinePart) {
+        parts.push(inlinePart);
       }
 
       const promptText = `You are the Lead Computer Vision & Circular Waste Classifier AI Specialist for SiklusKita in DKI Jakarta (Greeneration Circle 2026 by Fahira Shanin Nadifa).
