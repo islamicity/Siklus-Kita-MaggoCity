@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   Download,
   FileSpreadsheet,
+  ClipboardCheck,
 } from "lucide-react";
 import { JAKARTA_STATISTICS, CIRCULAR_FACILITIES } from "../data/mockData";
 import { WasteLogEntry } from "../types";
@@ -45,6 +46,7 @@ import { CircularEconomyDailyInsight } from "./CircularEconomyDailyInsight";
 import { WasteInfrastructureMap } from "./WasteInfrastructureMap";
 import { MonthlyReportDownloadModal } from "./MonthlyReportDownloadModal";
 import { ExportDataModal } from "./ExportDataModal";
+import { MunicipalAuditExportModal } from "./MunicipalAuditExportModal";
 import { EnvironmentalImpactBadges } from "./EnvironmentalImpactBadges";
 import { WasteWallet } from "./WasteWallet";
 import { CommunityLeaderboard } from "./CommunityLeaderboard";
@@ -72,6 +74,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
   const [isExportCsvModalOpen, setIsExportCsvModalOpen] = useState<boolean>(false);
   const [isQuickExportingCsv, setIsQuickExportingCsv] = useState<boolean>(false);
   const [quickCsvToast, setQuickCsvToast] = useState<boolean>(false);
+  const [isAuditModalOpen, setIsAuditModalOpen] = useState<boolean>(false);
 
   // Waste category filter states
   const [selectedCategoryFilters, setSelectedCategoryFilters] = useState<WasteCategoryFilterKey[]>(["ALL"]);
@@ -125,7 +128,7 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
         year: 2026,
         householdName: "Ibu Sari (Komunitas RT 02 / RW 04)",
         householdId: "HH-CLD-0402",
-        neighborhood: "Cilandak Barat, Jakarta Selatan, DKI Jakarta",
+        neighborhood: "Kebayoran Baru, Melawai Blok M Square, Jakarta Selatan, DKI Jakarta",
         includeSignatures: true,
         includeAiInsights: true,
         includeHashes: true,
@@ -231,6 +234,17 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
                   <span>Laporan PDF</span>
                 </>
               )}
+            </button>
+
+            {/* Municipal Audit Export (CSV & PDF) */}
+            <button
+              id="btn-open-municipal-audit-export"
+              onClick={() => setIsAuditModalOpen(true)}
+              title="Ekspor paket audit log sampah (CSV & PDF) berstandar DLH DKI Jakarta"
+              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white active:scale-95 shadow-sm flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <ClipboardCheck className="w-4 h-4" />
+              <span>Audit DLH</span>
             </button>
 
             {/* Configure CSV Export / Report Modal Button */}
@@ -626,7 +640,16 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
               <span className="text-[10px] text-emerald-600 font-mono">Terenkripsi E2EE SHA-256</span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                id="btn-audit-dlh-ledger"
+                onClick={() => setIsAuditModalOpen(true)}
+                className="self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-600 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 flex items-center gap-1.5 transition-opacity cursor-pointer"
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>Audit CSV / PDF</span>
+              </button>
+
               <button
                 id="btn-export-csv-ledger"
                 onClick={() => setIsExportCsvModalOpen(true)}
@@ -692,6 +715,14 @@ export const MonitoringView: React.FC<MonitoringViewProps> = ({
         onClose={() => setIsExportCsvModalOpen(false)}
         filteredLogs={filteredWasteLogs}
         allLogs={wasteLogs}
+        isDarkMode={isDarkMode}
+      />
+
+      {/* Municipal Auditing Export Modal (CSV & PDF) */}
+      <MunicipalAuditExportModal
+        isOpen={isAuditModalOpen}
+        onClose={() => setIsAuditModalOpen(false)}
+        wasteLogs={wasteLogs}
         isDarkMode={isDarkMode}
       />
     </div>

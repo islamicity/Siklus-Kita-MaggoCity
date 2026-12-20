@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FileDown,
   FileText,
@@ -34,10 +34,24 @@ export const MonthlyReportDownloadModal: React.FC<MonthlyReportDownloadModalProp
   const [includeAiInsights, setIncludeAiInsights] = useState<boolean>(true);
   const [includeHashes, setIncludeHashes] = useState<boolean>(true);
   const [customNotes, setCustomNotes] = useState<string>(
-    "Pencatatan resmi program pemilahan mandiri RT 02 / RW 04 Cilandak Barat menuju target Jakarta Bebas Sampah 2030."
+    "Pencatatan resmi program pemilahan mandiri wilayah pilot Kebayoran Baru, Melawai Blok M Square menuju target Jakarta Bebas Sampah 2030."
   );
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+    };
+  }, [previewBlobUrl]);
+
+  useEffect(() => {
+    if (!isOpen && previewBlobUrl) {
+      URL.revokeObjectURL(previewBlobUrl);
+      setPreviewBlobUrl(null);
+    }
+  }, [isOpen, previewBlobUrl]);
 
   if (!isOpen) return null;
 
@@ -58,7 +72,7 @@ export const MonthlyReportDownloadModal: React.FC<MonthlyReportDownloadModalProp
         year: 2026,
         householdName: "Ibu Sari (Komunitas RT 02 / RW 04)",
         householdId: "HH-CLD-0402",
-        neighborhood: "Cilandak Barat, Jakarta Selatan, DKI Jakarta",
+        neighborhood: "Kebayoran Baru, Melawai Blok M Square, Jakarta Selatan, DKI Jakarta",
         includeSignatures,
         includeAiInsights,
         includeHashes,
@@ -82,12 +96,17 @@ export const MonthlyReportDownloadModal: React.FC<MonthlyReportDownloadModalProp
 
   const handleOpenPreview = () => {
     try {
+      if (previewBlobUrl) {
+        URL.revokeObjectURL(previewBlobUrl);
+        setPreviewBlobUrl(null);
+        return;
+      }
       const options: PDFReportOptions = {
         monthName: "September",
         year: 2026,
         householdName: "Ibu Sari (Komunitas RT 02 / RW 04)",
         householdId: "HH-CLD-0402",
-        neighborhood: "Cilandak Barat, Jakarta Selatan, DKI Jakarta",
+        neighborhood: "Kebayoran Baru, Melawai Blok M Square, Jakarta Selatan, DKI Jakarta",
         includeSignatures,
         includeAiInsights,
         includeHashes,
@@ -95,8 +114,8 @@ export const MonthlyReportDownloadModal: React.FC<MonthlyReportDownloadModalProp
       };
 
       const doc = generateMonthlyWasteReportPDF(wasteLogs, options);
-      const blobUrl = doc.output("bloburl");
-      window.open(blobUrl as unknown as string, "_blank");
+      const blob = doc.output("blob");
+      setPreviewBlobUrl(URL.createObjectURL(blob));
     } catch (err) {
       console.error("Gagal membuka pratinjau PDF:", err);
     }
@@ -345,6 +364,16 @@ export const MonthlyReportDownloadModal: React.FC<MonthlyReportDownloadModalProp
               Stempel & Tanda Tangan Digital Terverifikasi.
             </p>
           </div>
+          {/* Inline PDF Preview */}
+          {previewBlobUrl && (
+            <div className="rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-slate-100 h-80">
+              <iframe
+                src={previewBlobUrl}
+                title="Pratinjau Laporan PDF Bulanan"
+                className="w-full h-full"
+              />
+            </div>
+          )}
         </div>
 
         {/* Modal Footer Actions */}
@@ -359,7 +388,7 @@ export const MonthlyReportDownloadModal: React.FC<MonthlyReportDownloadModalProp
             className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            Pratinjau di Tab Baru
+            {previewBlobUrl ? "Tutup Pratinjau PDF" : "Pratinjau PDF"}
           </button>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">

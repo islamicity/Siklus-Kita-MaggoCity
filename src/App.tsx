@@ -20,6 +20,7 @@ import { MaggoCityView } from "./components/MaggoCityView";
 import { BsuKrisisPlanetView } from "./components/BsuKrisisPlanetView";
 import { CircularImpactUtility } from "./components/CircularImpactUtility";
 import { EcoEnzymeView } from "./components/EcoEnzymeView";
+import { SiklusKitaAssistant } from "./components/SiklusKitaAssistant";
 
 import {
   NavTab,
@@ -61,6 +62,7 @@ export default function App() {
   );
   const [isRefreshingAlerts, setIsRefreshingAlerts] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   // Sync theme to DOM html class
   useEffect(() => {
@@ -194,10 +196,15 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         isDarkMode={isDarkMode}
-        toggleDarkMode={() => setIsDarkMode(!isDarkMode)}
-        isOffline={isOffline}
-        pendingOfflineCount={offlineQueue.length}
+        setIsDarkMode={setIsDarkMode}
+        isOfflineSimulated={isOffline}
+        setIsOfflineSimulated={setIsOffline}
         unreadAlertsCount={alerts.length}
+        isSyncing={isSyncing}
+        onManualSync={handleManualSync}
+        pendingOfflineCount={offlineQueue.length}
+        isConsultantOpen={isAssistantOpen}
+        onToggleConsultant={() => setIsAssistantOpen((v) => !v)}
       />
 
       {/* Main Content Area */}
@@ -344,18 +351,39 @@ export default function App() {
             </div>
           </div>
 
-          {/* Supported By Partner Sticker */}
+          {/* Supported By Partner Sticker & GEBER Pasar Logo */}
           <div className="flex flex-col items-center md:items-end shrink-0">
-            <div className="rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-2 shadow-xs">
+            <div className="rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-2.5 shadow-xs flex items-center gap-3">
               <img
                 src="/assets/aistudio/Sticker_SIKLUS_KITA_20261130_112005_0000_3047f8a4.png"
                 alt="Supported by SiklusKita, Greeneration Circle, Pgresion, dan TamanKuliner"
-                className="w-40 sm:w-44 h-auto object-contain rounded-xl"
+                className="w-36 sm:w-40 h-auto object-contain rounded-xl"
+              />
+              <div className="w-px self-stretch bg-slate-200" />
+              <img
+                src="/assets/aistudio/image_988dcfeb.png"
+                alt="GEBER Pasar - Gerakan Bersama Bersih Pasar (Pasar Jaya)"
+                className="w-24 sm:w-28 h-auto object-contain rounded-xl"
               />
             </div>
           </div>
         </div>
       </footer>
+
+      {/* Virtual Asisten SiklusKita - Floating Launcher & Slide-Over Drawer */}
+      <SiklusKitaAssistant
+        isOpen={isAssistantOpen}
+        onClose={() => setIsAssistantOpen(false)}
+        onOpen={() => setIsAssistantOpen(true)}
+        isDarkMode={isDarkMode}
+        activeTab={activeTab}
+        onNavigateTab={(tab) => setActiveTab(tab)}
+        userPoints={userPoints}
+        userStreak={userStreak}
+        wasteLogs={wasteLogs}
+        unreadAlertsCount={alerts.length}
+        pendingOfflineCount={offlineQueue.length}
+      />
     </div>
   );
 }

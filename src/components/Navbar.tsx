@@ -183,13 +183,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Quick Global Actions */}
           <div className="flex items-center gap-2">
-            {/* Circular Consultant Sidebar Toggle */}
+            {/* Virtual Asisten SiklusKita Drawer Toggle */}
             <button
               id="toggle-consultant-sidebar-btn"
               type="button"
               onClick={onToggleConsultant}
               aria-expanded={isConsultantOpen}
-              title="Buka atau tutup sidebar Best Smart Circular Economy Consultant"
+              title="Buka atau tutup Virtual Asisten SiklusKita"
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
                 isConsultantOpen
                   ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
@@ -199,7 +199,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <MessageSquareText className="w-3.5 h-3.5 shrink-0" />
-              <span>Konsultan AI</span>
+              <span>Asisten AI</span>
             </button>
 
             {/* E2EE indicator badge */}

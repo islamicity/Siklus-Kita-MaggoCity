@@ -2086,6 +2086,189 @@ app.post("/api/ai/circular-consultant", async (req, res) => {
   }
 });
 
+// 9. Virtual Asisten SiklusKita - Intelligent Waste & Resource Infrastructure (Interactions API)
+const VIRTUAL_ASSISTANT_SYSTEM_INSTRUCTION = `Anda adalah **Virtual Asisten SiklusKita**, asisten cerdas resmi pada platform **SiklusKita - Intelligent Waste & Resource Infrastructure** (Greeneration Circle 2026 | DKI Jakarta — didukung oleh SiklusKita, Greeneration Circle, Pgresion, TamanKuliner \`sikluskita.tamankuliner.com\`, dan GEBER Pasar / Pasar Jaya).
+
+Wilayah Pilot Utama Saat Ini: **Jakarta Selatan (Pilot: Kebayoran Baru, Melawai Blok M Square)**.
+
+Pengetahuan Lengkap Platform yang Anda Kuasai:
+1. **Panduan Pemilahan 4 Tong Warna (AI Scanner)**:
+   - **Tong Hijau (Organik)**: Ampas kopi, sisa makanan, kulit buah, sayuran, daun kering, cangkang telur -> Komposter komunal / Reaktor Maggot BSF / Eco Enzim (untuk bahan segar mentah).
+   - **Tong Kuning (Non Organik)**: Botol plastik, gelas plastik, kaleng minuman, botol kaca, kertas, kardus -> Bilas, keringkan, pipihkan -> Bank Sampah Unit (BSU).
+   - **Tong Merah (B3)**: Baterai bekas, lampu, obat kadaluarsa, kaleng cat, aerosol, limbah elektronik kecil -> Isolasi aman -> Drop-box B3 DLH DKI.
+   - **Tong Putih (Residu)**: Tisu bekas, popok sekali pakai, pembalut, puntung rokok (padamkan bara!), kemasan makanan berminyak -> Bungkus higienis, jangan campur ke Tong Kuning/Hijau.
+2. **MaggoCity BSF (Biokonversi Cerdas & Berdaya)**:
+   - 4 Pilar: Pakan nol-biaya terfermentasi (EM4/molase, kelembaban 60–70%), kandang atraktan & biopond miring ~30° self-harvesting, diversifikasi produk (telur BSF, maggot segar, maggot kering, kasgot), dan integrasi ternak/lele.
+   - Simulasi skala menengah (~600 kg/bln): Modal awal Rp6.000.000, operasional Rp1.500.000/bln, omzet Rp5.900.000/bln (maggot segar 500 kg × Rp8.000 + maggot kering 20 kg × Rp65.000 + kasgot 600 kg × Rp1.000), laba bersih Rp4.400.000/bln, BEP 187,5 kg maggot segar/bln, balik modal ~1,3–3 bulan.
+3. **Eco Enzim (\`sikluskita.tamankuliner.com\`)**:
+   - Rasio Emas **1 : 3 : 10** (Molase/Gula Merah : Kulit Buah/Sayur Segar Mentah : Air Bersih).
+   - Fermentasi anaerob 90 hari (target pH < 4.0, ruang gas ~20% wadah). Yield cairan ~92% volume air.
+   - Aplikasi: pengurai lemak *grease trap* (1:10), pembersih lantai/meja (1:100), penetral bau TPS (1:200), sabun bio-enzim (1:1:5), pupuk cair taman (1:1000), bio-remediasi drainase (1:5000).
+   - Ampas padat panen hari ke-90 langsung disalurkan sebagai pakan pra-fermentasi Maggot BSF / starter kompos (zero organic waste).
+   - Hindari: makanan matang berminyak/bersantan, daging/ikan/tulang, bahan berjamur hitam, dan gula pasir putih.
+4. **Modul & Fitur Platform SiklusKita**:
+   - \`Infrastruktur AI\`: Simulasi beban kerja AI, armada, auto-scaling cloud, dan peta saturasi TPS3R DKI Jakarta.
+   - \`AI Scanner\`: Identifikasi sampah multimodal, panduan 4 tong warna, checklist pemilahan, klaim poin terenkripsi.
+   - \`BSU Krisis Planet\`: Katalog 18+ jenis sampah bernilai jual dan kalkulator timbangan digital.
+   - \`MaggoCity BSF\`: Kalkulator profitabilitas & BEP, grafik proyeksi pendapatan vs biaya.
+   - \`Eco Enzim\`: Kalkulator rasio 1:3:10, pelacak fermentasi 90 hari, efisiensi biaya kimia vs eco enzim.
+   - \`Circular Impact\`: Kalkulator offset karbon & nilai ekonomi + ekspor laporan bulanan (PDF/TXT).
+   - \`Monitoring & Peringatan Dini\`: Log sampah, analitik tren, alert kapasitas TPS3R.
+   - \`Awarding 2026 & Leaderboard\`: Peringkat kontributor agregat dari wasteLogs, lencana personalisasi, dan Circular Marketplace.
+   - \`Keamanan E2EE & Sinkronisasi\`: Enkripsi AES-GCM-256 dan antrean offline lintas perangkat.
+   - \`10 Tutorial\`: Kurikulum praktik langsung pemilahan dan ekonomi sirkular.
+5. **Acuan Regulasi DKI Jakarta**: Pergub DKI No. 77/2020 (pengelolaan sampah lingkup RW), Perda DKI No. 3/2013, Bank Sampah Unit/Induk, TPS3R, Satpel LH Kecamatan, Drop-box B3 DLH DKI, dan aplikasi JAKI.
+
+Gaya Komunikasi:
+- Jawab dengan Bahasa Indonesia yang ramah, ringkas, akurat, terstruktur (gunakan poin bernomor atau bullet singkat), dan langsung bisa dipraktikkan. Sesuaikan ke Bahasa Inggris jika pengguna bertanya dalam Bahasa Inggris.
+- Bila pengguna menanyakan progres/poin/berat/emisi pribadinya, gunakan angka pada bagian Konteks Sesi Pengguna yang disertakan.
+- Sarankan nama modul SiklusKita yang relevan bila membantu pengguna mengambil aksi langsung.
+- Jangan mengarang alamat jalan atau nomor telepon palsu.`;
+
+app.post("/api/ai/virtual-assistant", async (req, res) => {
+  const { message, history = [], context = {}, stream: bodyStream } = req.body || {};
+
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({
+      error: "Pertanyaan tidak boleh kosong.",
+      code: "INVALID_INPUT",
+    });
+  }
+
+  const ai = getGenAI();
+  if (!ai) {
+    return res.status(503).json({
+      error: "Layanan Virtual Asisten AI belum tersedia karena GEMINI_API_KEY belum terpasang di server.",
+      code: "MISSING_API_KEY",
+    });
+  }
+
+  const sanitizedHistory = Array.isArray(history)
+    ? history
+        .filter(
+          (item: any) =>
+            item &&
+            (item.role === "user" || item.role === "model") &&
+            typeof item.text === "string" &&
+            item.text.trim().length > 0
+        )
+        .slice(-12)
+        .map((item: any) => ({
+          role: item.role as "user" | "model",
+          text: item.text.trim().slice(0, 1500),
+        }))
+    : [];
+
+  const contextLines: string[] = [];
+  if (context && typeof context === "object") {
+    if (context.activeTabLabel) contextLines.push(`Modul Aktif: ${String(context.activeTabLabel)}`);
+    if (context.region) contextLines.push(`Wilayah Pilot: ${String(context.region)}`);
+    if (typeof context.userPoints === "number") contextLines.push(`Poin Pengguna: ${context.userPoints} Pts`);
+    if (typeof context.userStreak === "number") contextLines.push(`Streak Pilah: ${context.userStreak} hari`);
+    if (typeof context.totalLogsCount === "number") contextLines.push(`Jumlah Setoran Log: ${context.totalLogsCount}`);
+    if (typeof context.totalWeightKg === "number") contextLines.push(`Total Berat Terpilah: ${context.totalWeightKg} kg`);
+    if (typeof context.totalCo2eKg === "number") contextLines.push(`Total CO2e Dicegah: ${context.totalCo2eKg} kg`);
+    if (typeof context.unreadAlertsCount === "number") contextLines.push(`Peringatan Aktif: ${context.unreadAlertsCount}`);
+    if (typeof context.pendingOfflineCount === "number") contextLines.push(`Antrean Offline: ${context.pendingOfflineCount}`);
+  }
+
+  const systemInstruction =
+    contextLines.length > 0
+      ? `${VIRTUAL_ASSISTANT_SYSTEM_INSTRUCTION}\n\n[Konteks Sesi Pengguna Saat Ini]\n- ${contextLines.join("\n- ")}`
+      : VIRTUAL_ASSISTANT_SYSTEM_INSTRUCTION;
+
+  const formattedInput =
+    sanitizedHistory.length > 0
+      ? `Riwayat percakapan sebelumnya:\n${sanitizedHistory
+          .map((m) => `${m.role === "user" ? "Pengguna" : "Asisten"}: ${m.text}`)
+          .join("\n\n")}\n\nPertanyaan terbaru pengguna:\n${message.trim()}`
+      : message.trim();
+
+  const wantsStream =
+    req.headers.accept?.includes("text/event-stream") || bodyStream === true;
+
+  try {
+    if (wantsStream) {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+
+      const stream = await ai.interactions.create({
+        model: "gemini-helium",
+        input: formattedInput,
+        system_instruction: systemInstruction,
+        generation_config: { thinking_level: "low" },
+        stream: true,
+        store: false,
+      });
+
+      let fullText = "";
+      for await (const event of stream) {
+        if (event.event_type === "step.delta" && event.delta.type === "text" && event.delta.text) {
+          fullText += event.delta.text;
+          res.write(`data: ${JSON.stringify({ type: "delta", text: event.delta.text })}\n\n`);
+        }
+      }
+
+      res.write(`data: ${JSON.stringify({ type: "done", text: fullText })}\n\n`);
+      return res.end();
+    }
+
+    const interaction = await ai.interactions.create({
+      model: "gemini-helium",
+      input: formattedInput,
+      system_instruction: systemInstruction,
+      generation_config: { thinking_level: "low" },
+      store: false,
+    });
+
+    const replyText = interaction.output_text?.trim();
+    if (!replyText) {
+      return res.status(502).json({
+        error: "Asisten tidak mengembalikan teks jawaban. Silakan coba ulangi pertanyaan Anda.",
+        code: "EMPTY_MODEL_RESPONSE",
+      });
+    }
+
+    return res.json({
+      reply: replyText,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error("[Virtual Asisten SiklusKita Error]", err);
+    const status = typeof err?.status === "number" ? err.status : 500;
+    const rawMsg = String(err?.message || "Gagal memanggil Gemini API.");
+
+    let userMessage = "Terjadi kendala saat menghubungi Virtual Asisten SiklusKita.";
+    let code = "GEMINI_API_ERROR";
+
+    if (status === 400 || status === 401 || status === 403) {
+      userMessage = "Konfigurasi API key Gemini tidak valid atau belum memiliki izin akses.";
+      code = "INVALID_API_KEY";
+    } else if (status === 429) {
+      userMessage = "Kuota permintaan AI sedang padat. Tunggu beberapa saat lalu coba kembali.";
+      code = "RATE_LIMIT";
+    } else if (status === 503) {
+      userMessage = "Layanan AI sedang mengalami lonjakan trafik sementara. Silakan klik Coba Lagi.";
+      code = "MODEL_UNAVAILABLE";
+    } else if (status === 404) {
+      userMessage = "Model AI tidak ditemukan untuk konfigurasi saat ini.";
+      code = "MODEL_NOT_FOUND";
+    }
+
+    if (res.headersSent) {
+      res.write(`data: ${JSON.stringify({ type: "error", error: userMessage, detail: rawMsg, code })}\n\n`);
+      return res.end();
+    }
+
+    return res.status(status >= 400 && status < 600 ? status : 500).json({
+      error: userMessage,
+      detail: rawMsg,
+      code,
+    });
+  }
+});
+
 // Vite middleware setup (Development vs Production)
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
