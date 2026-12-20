@@ -20,6 +20,7 @@ import { MaggoCityView } from "./components/MaggoCityView";
 import { BsuKrisisPlanetView } from "./components/BsuKrisisPlanetView";
 import { CircularImpactUtility } from "./components/CircularImpactUtility";
 import { EcoEnzymeView } from "./components/EcoEnzymeView";
+import { SdgsView } from "./components/SdgsView";
 import { SiklusKitaAssistant } from "./components/SiklusKitaAssistant";
 
 import {
@@ -245,6 +246,15 @@ export default function App() {
           <CircularImpactUtility
             isDarkMode={isDarkMode}
             onAddWasteLog={handleAddWasteLog}
+          />
+        )}
+
+        {activeTab === "sdgs" && (
+          <SdgsView
+            isDarkMode={isDarkMode}
+            wasteLogs={wasteLogs}
+            userPoints={userPoints}
+            onNavigateTab={(tab) => setActiveTab(tab)}
           />
         )}
 

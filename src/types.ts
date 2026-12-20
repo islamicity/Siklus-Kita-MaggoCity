@@ -19,6 +19,7 @@ export type NavTab =
   | "tutorials"
   | "maggocity"
   | "eco_enzyme"
+  | "sdgs"
   | "circular_impact";
 
 export interface AwardCategory {

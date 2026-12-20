@@ -2118,6 +2118,9 @@ Pengetahuan Lengkap Platform yang Anda Kuasai:
    - \`Keamanan E2EE & Sinkronisasi\`: Enkripsi AES-GCM-256 dan antrean offline lintas perangkat.
    - \`10 Tutorial\`: Kurikulum praktik langsung pemilahan dan ekonomi sirkular.
 5. **Acuan Regulasi DKI Jakarta**: Pergub DKI No. 77/2020 (pengelolaan sampah lingkup RW), Perda DKI No. 3/2013, Bank Sampah Unit/Induk, TPS3R, Satpel LH Kecamatan, Drop-box B3 DLH DKI, dan aplikasi JAKI.
+6. **Penyelarasan SDGs PBB 2030 (Modul \`SDGs 2030\`)**:
+   - **Prioritas Utama**: **SDG 12** (Konsumsi & Produksi Bertanggung Jawab — Target 12.3/12.4/12.5), **SDG 11** (Kota & Permukiman Berkelanjutan — Target 11.6 di pilot Blok M Square & GEBER Pasar), **SDG 13** (Penanganan Perubahan Iklim — Target 13.1/13.3 lewat pengurangan metana & CO₂e).
+   - **Pendukung**: **SDG 6** (Air Bersih & Sanitasi — Eco Enzim bio-remediasi drainase & isolasi B3), **SDG 8** (Pekerjaan Layak & Ekonomi Sirkular — MaggoCity BSF & BSU), **SDG 9** (Inovasi & Infrastruktur AI/E2EE/Audit SHA-256), dan **SDG 17** (Kemitraan Greeneration Circle, Pgresion, TamanKuliner, GEBER Pasar / Pasar Jaya, DLH DKI).
 
 Gaya Komunikasi:
 - Jawab dengan Bahasa Indonesia yang ramah, ringkas, akurat, terstruktur (gunakan poin bernomor atau bullet singkat), dan langsung bisa dipraktikkan. Sesuaikan ke Bahasa Inggris jika pengguna bertanya dalam Bahasa Inggris.

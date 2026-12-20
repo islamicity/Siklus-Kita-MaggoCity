@@ -24,6 +24,7 @@ import {
   Recycle,
   MessageSquareText,
   FlaskConical,
+  Target,
 } from "lucide-react";
 import { NavTab } from "../types";
 
@@ -63,6 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: "maggocity", label: "MaggoCity BSF", icon: <Bug className="w-4 h-4 text-emerald-500" />, badge: "Sirkular" },
     { id: "eco_enzyme", label: "Eco Enzim", icon: <FlaskConical className="w-4 h-4 text-emerald-500" />, badge: "1:3:10" },
     { id: "circular_impact", label: "Circular Impact", icon: <Recycle className="w-4 h-4 text-teal-500" /> },
+    { id: "sdgs", label: "SDGs 2030", icon: <Target className="w-4 h-4 text-amber-500" />, badge: "7 Poin" },
     { id: "monitoring", label: "Monitoring", icon: <Activity className="w-4 h-4" /> },
     {
       id: "alerts",

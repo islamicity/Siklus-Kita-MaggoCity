@@ -23,6 +23,7 @@ import {
   Bug,
   Cpu,
   Recycle,
+  Target,
   X,
 } from "lucide-react";
 import { NavTab, WasteLogEntry } from "../types";
@@ -57,6 +58,7 @@ const TAB_LABELS: Record<NavTab, string> = {
   bsu_krisis_planet: "BSU Krisis Planet",
   maggocity: "MaggoCity BSF",
   eco_enzyme: "Eco Enzim",
+  sdgs: "SDGs 2030",
   circular_impact: "Circular Impact",
   monitoring: "Monitoring",
   alerts: "Peringatan Dini",
@@ -74,6 +76,7 @@ const QUICK_NAV_SHORTCUTS: { tab: NavTab; label: string; icon: React.ReactNode }
   { tab: "eco_enzyme", label: "Eco Enzim", icon: <FlaskConical className="w-3 h-3" /> },
   { tab: "maggocity", label: "MaggoCity BSF", icon: <Bug className="w-3 h-3" /> },
   { tab: "circular_impact", label: "Circular Impact", icon: <Recycle className="w-3 h-3" /> },
+  { tab: "sdgs", label: "SDGs 2030", icon: <Target className="w-3 h-3" /> },
   { tab: "infrastructure", label: "Infrastruktur AI", icon: <Cpu className="w-3 h-3" /> },
   { tab: "awarding", label: "Awarding", icon: <Trophy className="w-3 h-3" /> },
 ];
